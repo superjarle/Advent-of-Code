@@ -1,0 +1,7 @@
+/bin/
+/obj/
+/.vs/
+/day*/input.txt
+/day*/example.txt
+/day*/puzzle.html
+/day*/.aoc-*.tmp
