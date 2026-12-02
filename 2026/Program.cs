@@ -2,6 +2,7 @@ using AdventOfCode2026;
 
 const string Usage = """
     Run from the 2026 directory.
+      dotnet run -- session
       dotnet run -- download <day> [--refresh]
       dotnet run -- solve <day> [--example]
     """;
@@ -12,17 +13,23 @@ if (args.Length == 0 || args is ["--help"] or ["-h"])
     return 0;
 }
 
-if (args.Length is < 2 or > 3 || !int.TryParse(args[1], out var day) || day is < 1 or > 25)
-{
-    Console.Error.WriteLine(Usage);
-    return 1;
-}
-
-var folder = $"day{day:00}";
-var option = args.Length == 3 ? args[2] : null;
-
 try
 {
+    if (args is ["session"])
+    {
+        WindowsSessionStore.PromptAndSave();
+        Console.WriteLine("Saved the session using Windows Data Protection.");
+        return 0;
+    }
+
+    if (args.Length is < 2 or > 3 || !int.TryParse(args[1], out var day) || day is < 1 or > 25)
+    {
+        Console.Error.WriteLine(Usage);
+        return 1;
+    }
+
+    var folder = $"day{day:00}";
+    var option = args.Length == 3 ? args[2] : null;
     switch (args[0])
     {
         case "download" when option is null or "--refresh":
@@ -34,6 +41,7 @@ try
             (Func<string, object?> Part1, Func<string, object?> Part2)? solution = day switch
             {
                 1 => (Day01.Part1, Day01.Part2),
+                2 => (Day02.Part1, Day02.Part2),
                 _ => null
             };
 
@@ -49,9 +57,9 @@ try
             {
                 var hint = example ? "Save the example input there." : $"Run dotnet run -- download {day}.";
                 Console.Error.WriteLine($"File not found: {path}. {hint}");
-                if (!example && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AOC_SESSION")))
+                if (!example)
                 {
-                    Console.Error.WriteLine("Set AOC_SESSION to the value of the session cookie from adventofcode.com before downloading. See README.md.");
+                    Console.Error.WriteLine("Downloading personal input requires an Advent of Code session. See README.md.");
                 }
                 return 1;
             }

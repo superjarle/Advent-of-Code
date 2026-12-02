@@ -28,6 +28,10 @@ internal static class PuzzleDownloader
         }
 
         var session = Environment.GetEnvironmentVariable("AOC_SESSION")?.Trim();
+        if (string.IsNullOrEmpty(session))
+        {
+            session = WindowsSessionStore.Read();
+        }
         using var handler = new HttpClientHandler { AllowAutoRedirect = false };
         if (!string.IsNullOrEmpty(session))
         {
@@ -37,7 +41,7 @@ internal static class PuzzleDownloader
             }
             catch (CookieException)
             {
-                throw new IOException("AOC_SESSION has an invalid format. Use the value of the session cookie.");
+                throw new IOException("The session has an invalid format. Use the value of the session cookie from adventofcode.com.");
             }
         }
 
@@ -75,7 +79,7 @@ internal static class PuzzleDownloader
 
         if (fetchInput && string.IsNullOrEmpty(session))
         {
-            Console.WriteLine("Set AOC_SESSION and run the download command again to retrieve your personal input.");
+            Console.WriteLine("Run dotnet run -- session on Windows, or set AOC_SESSION, then download again to retrieve your personal input.");
         }
         else if (fetchInput)
         {
@@ -91,7 +95,7 @@ internal static class PuzzleDownloader
         if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized
             or HttpStatusCode.Forbidden or HttpStatusCode.Found or HttpStatusCode.SeeOther)
         {
-            throw new IOException("Advent of Code rejected the request. Check that AOC_SESSION is valid.");
+            throw new IOException("Advent of Code rejected the request. Check that the session cookie is still valid.");
         }
 
         if (response.StatusCode == HttpStatusCode.NotFound)
