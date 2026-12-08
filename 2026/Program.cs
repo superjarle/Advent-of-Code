@@ -44,6 +44,9 @@ try
                 2 => (Day02.Part1, Day02.Part2),
                 3 => (Day03.Part1, Day03.Part2),
                 4 => (Day04.Part1, Day04.Part2),
+                5 => (Day05.Part1, Day05.Part2),
+                6 => (Day06.Part1, Day06.Part2),
+                7 => (Day07.Part1, Day07.Part2),
                 _ => null
             };
 
